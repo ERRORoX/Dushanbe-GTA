@@ -24,6 +24,37 @@ document.getElementById('real-map-open')?.addEventListener('click',()=>openRealM
 const playerRoot=new THREE.Group();
 function box(parent,w,h,d,x,y,z,material){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
 function buildRoad(parent,x,z,w,d){box(parent,w,.12,d,x,.06,z,mats.road); if(w>d){for(let xx=x-w/2+3;xx<x+w/2-2;xx+=7)box(parent,.8,.025,.12,xx,.13,z,mats.line)}else{for(let zz=z-d/2+3;zz<z+d/2-2;zz+=7)box(parent,.12,.025,.8,x,.13,zz,mats.line)}}
+function createSomoniMonument(){
+ const g=new THREE.Group();g.name='somoni-monument';
+ const stone=new THREE.MeshStandardMaterial({color:0xc9b99a,roughness:.78});
+ const gold=new THREE.MeshStandardMaterial({color:0xd8a62e,metalness:.72,roughness:.28});
+ const bronze=new THREE.MeshStandardMaterial({color:0x80603b,metalness:.62,roughness:.42});
+ const dark=new THREE.MeshStandardMaterial({color:0x756b5b,roughness:.9});
+ const addBox=(w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o};
+ const addCylinder=(rt,rb,h,x,y,z,m,segments=20)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o};
+ // Memorial platform and stair-like plinth
+ addBox(29,.7,23,0,.35,0,dark);
+ addBox(22,.65,17,0,1.02,0,stone);
+ addBox(15,.8,11,0,1.72,0,gold);
+ // Monument arch: two monumental piers and a high curved crown
+ addBox(3.2,29,3.2,-9,16.2,0,stone);
+ addBox(3.2,29,3.2,9,16.2,0,stone);
+ addBox(22,2.1,3.5,0,30.8,0,gold);
+ const arch=new THREE.Mesh(new THREE.TorusGeometry(8.6,1.05,12,48,Math.PI),gold);
+ arch.position.set(0,30.8,-.2);arch.castShadow=true;g.add(arch);
+ addCylinder(2.1,2.7,1.1,0,33.1,0,gold,32);
+ const dome=new THREE.Mesh(new THREE.SphereGeometry(2.1,24,16,0,Math.PI*2,0,Math.PI/2),gold);dome.position.set(0,33.5,0);dome.castShadow=true;g.add(dome);
+ // Stylized bronze figure on a tall central pedestal
+ addBox(4.8,3.2,4.8,0,3.7,0,dark);
+ addCylinder(1.55,1.9,1.1,0,5.85,0,stone,24);
+ addCylinder(.72,1.05,4.1,0,8.35,0,bronze,18);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.72,18,14),bronze);head.position.set(0,10.9,0);head.castShadow=true;g.add(head);
+ addBox(.38,3.2,.38,.95,8.65,0,bronze);
+ addBox(.32,3.6,.32,1.45,9.35,0,bronze);
+ // Seven-star motif on the scepter and arch face
+ for(let i=0;i<7;i++){const star=new THREE.Mesh(new THREE.OctahedronGeometry(.34),gold);star.position.set((i-3)*1.05,27.4,1.85);g.add(star)}
+ return g;
+}
 function makeCar(parent,x,z){const g=new THREE.Group();g.position.set(x,0,z);parent.add(g);box(g,2.1,.65,4.2,0,.75,0,mats.car);box(g,1.65,.7,2.1,0,1.35,-.15,mats.glass);for(const wx of [-1.08,1.08])for(const wz of [-1.35,1.35]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,18),mats.wheel);wheel.rotation.z=Math.PI/2;wheel.position.set(wx,.38,wz);wheel.castShadow=true;g.add(wheel)}return g}
 function makePlayer(parent,x,z){const g=new THREE.Group();g.position.set(x,0,z);parent.add(g);box(g,.55,.8,.35,0,1.05,0,mats.shirt);const head=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),mats.skin);head.position.y=1.62;head.castShadow=true;g.add(head);box(g,.22,.65,.25,-.16,.35,0,mats.pants);box(g,.22,.65,.25,.16,.35,0,mats.pants);return g}
 function clearWorld(){scene.remove(world);world=new THREE.Group();scene.add(world)}
@@ -47,11 +78,12 @@ function makeWorld(which){
    // Landmark-style central square, intentionally generic until surveyed building models are added.
    const plaza=box(world,22,.15,18,0,.08,-8,mat(0xb6aa91));box(world,2,5,2,0,2.5,-8,mat(0x9d8c69));
  }
- car=makeCar(world,5,13);player=makePlayer(world,-4,17);activeVehicle=false;speed=0;
+ car=makeCar(world,8,37);player=makePlayer(world,-5,25);activeVehicle=false;speed=0;
  setRealMapPlace(which);
  const targetWorld=world;
  const status=document.getElementById('map-status');status.className='map-status';status.textContent='КАРТА: ЗАГРУЗКА OSM…';
  const realLayer=new THREE.Group();realLayer.name='osm-real-map';
+ realLayer.add(createSomoniMonument());
  loadRealMap(realLayer,which,mats).then(stats=>{
    if(world!==targetWorld)return;
    if(stats.roads===0&&stats.buildings===0)throw new Error('В выбранной области нет объектов OSM');
@@ -60,10 +92,10 @@ function makeWorld(which){
    showToast('Карта загружена: '+stats.roads+' дорог, '+stats.buildings+' зданий, '+stats.pois+' ориентиров');
  }).catch(error=>{if(world===targetWorld){status.className='map-status error';status.textContent='КАРТА: ДЕМО · OSM НЕДОСТУПЕН';showToast('Не удалось загрузить OSM. Используется демонстрационная карта.')}});
  camera.position.set(0,5,27);yaw=0;pitch=.18;
- document.getElementById('location').textContent=isHighway?'ТРАССА ДУШАНБЕ — ДАНГАРА':isDanghara?'ДАНГАРА':'ДУШАНБЕ';
- document.getElementById('coords').textContent=isHighway?'38.3000° N · 69.0600° E':isDanghara?'38.0958° N · 69.3400° E':'38.5763° N · 68.7800° E';
+ document.getElementById('location').textContent='ПЛОЩАДЬ ДУСТӢ · ИСМОИЛИ СОМOНИ';
+ document.getElementById('coords').textContent='38.57393° N · 68.78536° E';
  document.querySelectorAll('.location-switch button').forEach(b=>b.classList.toggle('active',b.dataset.place===which));
- showToast(isHighway?'Междугородняя трасса: демонстрационная сцена':isDanghara?'Добро пожаловать в Дангара':'Добро пожаловать в Душанбе');
+ showToast('Площадь Дустӣ · монумент Исмоили Сомони');
 }
 function showToast(t){const el=document.getElementById('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,2300)}
 const updateButton=document.getElementById('update-btn');
@@ -102,7 +134,7 @@ if(updateButton){
 function enterExit(){if(!activeVehicle&&player.position.distanceTo(car.position)<5){activeVehicle=true;showToast('Вы сели в автомобиль')}else if(activeVehicle){activeVehicle=false;player.position.set(car.position.x+3,0,car.position.z);showToast('Вы вышли из автомобиля')}else showToast('Подойдите ближе к автомобилю')}
 window.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')enterExit()});window.addEventListener('keyup',e=>keys[e.code]=false);
 let dragging=false,lastX=0,lastY=0;renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointerup',()=>dragging=false);renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;yaw-=(e.clientX-lastX)*.005;pitch=Math.max(-.05,Math.min(.8,pitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY});
-document.querySelectorAll('.location-switch button').forEach(b=>b.addEventListener('click',()=>makeWorld(b.dataset.place)));
+// Игровая сборка пока ограничена центральным районом Душанбе.
 const touchMap={up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD'};for(const [id,code] of Object.entries(touchMap)){const el=document.getElementById(id);el.addEventListener('touchstart',e=>{e.preventDefault();keys[code]=true},{passive:false});el.addEventListener('touchend',()=>keys[code]=false)}document.getElementById('mobile-enter').addEventListener('click',enterExit);
 function update(dt){
  const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0), turn=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
