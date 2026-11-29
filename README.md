@@ -1,48 +1,43 @@
-# DUSHANBE-GTA — центральный район Душанбе
+# DUSHANBE-GTA
 
-Браузерный 3D-прототип открытого мира. Текущая игровая территория ограничена центром Душанбе вокруг площади Дустӣ и монумента Исмоили Сомони.
+Open-world game project focused on a realistic, explorable district of Dushanbe, Tajikistan.
 
-## Что уже подключено
+## Current direction
 
-- Географический центр игровой сцены: **38.57393° N, 68.78536° E** — монумент Исмоили Сомони.
-- Дорожная сеть, контуры зданий, парки и именованные ориентиры загружаются из OpenStreetMap через Overpass API.
-- Игровой район ограничен окрестностями площади Дустӣ (приблизительно 1.5 × 1.7 км).
-- Добавлена стилизованная 3D-модель мемориального комплекса: арка, постамент и фигура. Это игровая модель, не фотограмметрическая копия.
-- Отдельная интерактивная карта MapLibre/OpenFreeMap с 3D-экструзией зданий и переключением на спутниковый слой Esri.
-- HUD, персонаж, автомобиль и базовое управление.
+- **Engine:** Unreal Engine 5
+- **Visual target:** realistic PBR environment
+- **Scope:** one district around Dusti Square and the Ismaili Somoni monument
+- **Geographic anchor:** 38.57393° N, 68.78536° E
+- **Data policy:** free/open geodata and original game assets; no paid Google Maps or 2GIS API dependency
 
-## Запуск в Kali Linux
+## Unreal project
 
-```bash
-cd ~/Рабочий\ стол/Dushanbe-GTA
-git pull origin main
-python3 -m http.server 8000
-```
+Open `DushanbeGTA.uproject` with Unreal Engine 5. The repository includes a native C++ game module, editor/game targets, a third-person character, follow camera, basic keyboard/mouse controls, and a default game mode.
 
-Откройте http://127.0.0.1:8000
+### Controls
 
-## Управление
+- W/A/S/D or arrow keys — movement
+- Mouse — camera
+- Space — jump
 
-- `W A S D` или стрелки — движение
-- `Shift` — бег
-- `E` — сесть в автомобиль / выйти
-- Зажать левую кнопку мыши и двигать мышь — вращение камеры
-- Кнопка **КАРТА** — открыть подробную реальную карту
-- В карте доступны слои **УЛИЦЫ** и **СПУТНИК**, а также центрирование на игроке
+## District roadmap
 
-## Точность и ограничения
+1. Import the central Dushanbe OpenStreetMap extract.
+2. Generate roads, building footprints, sidewalks and district blocks.
+3. Create original high-detail landmark and architecture assets.
+4. Add vehicles, traffic, pedestrians, interactions and missions.
+5. Tune realistic lighting, materials, collisions and performance.
 
-OpenStreetMap предоставляет реальные географические координаты, дороги, здания и POI, но игровая 3D-геометрия упрощена. Модель монумента стилизованная; для точной реконструкции потребуются проверенные фотоматериалы, высотные данные и ручное моделирование. Спутниковый режим — отдельная картографическая подложка, он не превращает снимки в игровую 3D-сцену. Реальная карта и Overpass требуют подключения к интернету. Если Overpass недоступен, включается резервная геометрия.
+See [Docs/DISTRICT_PLAN.md](Docs/DISTRICT_PLAN.md) for the production plan.
 
-## Источники и атрибуция
+## Existing browser prototype
 
-- OpenStreetMap contributors — https://www.openstreetmap.org/copyright (ODbL).
-- OpenFreeMap — https://openfreemap.org/
-- Спутниковые тайлы Esri — атрибуция отображается в интерфейсе карты.
+The earlier Three.js browser prototype remains in the repository under `index.html` and `src/`. It is preserved as a reference and fallback; the Unreal project is the new target.
 
-## Технологии
+## Open data
 
-- Three.js / WebGL — игровой 3D-мир
-- MapLibre GL JS + OpenFreeMap — интерактивная карта и 3D-экструзия зданий
-- OpenStreetMap / Overpass API — геометрия дорог, зданий, парков и ориентиров
-- HTML / CSS / JavaScript ES modules
+OpenStreetMap contributors: https://www.openstreetmap.org/copyright (ODbL). Any redistributed OSM-derived data must retain appropriate attribution and comply with the ODbL.
+
+## Status
+
+Unreal source scaffolding has been committed. The project has not yet been compiled or opened in Unreal Editor; the district world, meshes, vehicles and final realistic visuals remain in development.
