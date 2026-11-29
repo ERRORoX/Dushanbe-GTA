@@ -3,12 +3,32 @@ extends Spatial
 const PlayerScript = preload("res://scripts/player.gd")
 
 func _ready():
+    _configure_input()
     _build_environment()
     _build_roads()
     _build_blocks()
+    _build_street_details()
     _build_somoni_monument()
     _spawn_player()
     _setup_lighting()
+
+func _configure_input():
+    _bind_key("move_forward", KEY_W)
+    _bind_key("move_forward", KEY_UP)
+    _bind_key("move_back", KEY_S)
+    _bind_key("move_back", KEY_DOWN)
+    _bind_key("move_left", KEY_A)
+    _bind_key("move_left", KEY_LEFT)
+    _bind_key("move_right", KEY_D)
+    _bind_key("move_right", KEY_RIGHT)
+    _bind_key("jump", KEY_SPACE)
+
+func _bind_key(action, keycode):
+    if not InputMap.has_action(action):
+        InputMap.add_action(action)
+    var event = InputEventKey.new()
+    event.scancode = keycode
+    InputMap.action_add_event(action, event)
 
 func _material(color):
     var material = SpatialMaterial.new()
@@ -85,11 +105,60 @@ func _build_blocks():
             var material = palette[(abs(x) + abs(z)) % palette.size()]
             _box(self, "DistrictBuilding", Vector3(width, height, depth), Vector3(x, height * 0.5, z), material)
 
+func _visual_box(parent, name, size, position, material):
+    var node = MeshInstance.new()
+    node.name = name
+    var mesh = CubeMesh.new()
+    mesh.size = size
+    node.mesh = mesh
+    node.translation = position
+    node.material_override = material
+    parent.add_child(node)
+    return node
+
+func _build_street_details():
+    var line_material = _material(Color(0.82, 0.78, 0.61))
+    var trunk_material = _material(Color(0.28, 0.19, 0.12))
+    var leaf_material = _material(Color(0.18, 0.34, 0.20))
+    # Dashed center lines and pedestrian crossings; visual-only meshes keep physics light.
+    for z in [-180, -90, 90, 180]:
+        for x in range(-240, 241, 24):
+            _visual_box(self, "RoadCenterDash", Vector3(9, 0.025, 0.22), Vector3(x, 0.075, z), line_material)
+        for side in [-1, 1]:
+            for stripe in range(5):
+                _visual_box(self, "CrosswalkStripe", Vector3(0.8, 0.03, 7), Vector3(0, 0.09, z + side * (7 + stripe * 1.5)), line_material)
+    # Sparse low-cost trees on selected sidewalks.
+    for x in [-205, -115, -25, 65, 155, 245]:
+        for z in [-202, -112, -22, 68, 158, 248]:
+            if abs(x) < 35 and abs(z) < 35:
+                continue
+            var trunk = MeshInstance.new()
+            var trunk_mesh = CylinderMesh.new()
+            trunk_mesh.top_radius = 0.35
+            trunk_mesh.bottom_radius = 0.5
+            trunk_mesh.height = 3.2
+            trunk.mesh = trunk_mesh
+            trunk.material_override = trunk_material
+            trunk.translation = Vector3(x, 1.6, z)
+            add_child(trunk)
+            var crown = MeshInstance.new()
+            var crown_mesh = SphereMesh.new()
+            crown_mesh.radius = 2.0
+            crown.mesh = crown_mesh
+            crown.material_override = leaf_material
+            crown.translation = Vector3(x, 4.0, z)
+            add_child(crown)
+
 func _build_somoni_monument():
     var stone = _material(Color(0.78, 0.69, 0.48))
     var bronze = _material(Color(0.34, 0.25, 0.13))
-    _box(self, "MonumentPlinth", Vector3(22, 2.5, 22), Vector3(0, 1.25, 0), stone)
-    _box(self, "MonumentColumn", Vector3(8, 12, 8), Vector3(0, 8.5, 0), stone)
+    _box(self, "MonumentPlinth", Vector3(28, 2.5, 28), Vector3(0, 1.25, 0), stone)
+    _box(self, "MonumentUpperStep", Vector3(20, 1.2, 20), Vector3(0, 3.1, 0), stone)
+    _box(self, "MonumentColumn", Vector3(8, 12, 8), Vector3(0, 9.0, 0), stone)
+    # Simplified ceremonial arch silhouette, pending a detailed custom model.
+    _box(self, "MonumentArchLeft", Vector3(2.4, 11, 2.4), Vector3(-6.0, 8.0, 0), stone)
+    _box(self, "MonumentArchRight", Vector3(2.4, 11, 2.4), Vector3(6.0, 8.0, 0), stone)
+    _box(self, "MonumentArchTop", Vector3(14.4, 2.4, 2.4), Vector3(0, 13.5, 0), stone)
     var figure = MeshInstance.new()
     figure.name = "IsmailiSomoniStylizedFigure"
     var capsule = CapsuleMesh.new()
