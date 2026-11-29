@@ -53,8 +53,8 @@ function makeWorld(which){
    if(world!==targetWorld)return;
    if(stats.roads===0&&stats.buildings===0)throw new Error('В выбранной области нет объектов OSM');
    for(const child of [...world.children])if(child!==car&&child!==player&&child.name!=='base-ground')world.remove(child);
-   world.add(realLayer);status.className='map-status real';status.textContent='OPENSTREETMAP · '+stats.roads+' ДОРОГ · '+stats.buildings+' ЗДАНИЙ';
-   showToast('Реальная карта загружена: '+stats.roads+' дорог, '+stats.buildings+' зданий');
+   world.add(realLayer);status.className='map-status real';status.textContent='OSM · '+stats.roads+' ДОРОГ · '+stats.buildings+' ЗДАНИЙ · '+stats.pois+' ОРИЕНТИРОВ';
+   showToast('Карта загружена: '+stats.roads+' дорог, '+stats.buildings+' зданий, '+stats.pois+' ориентиров');
  }).catch(error=>{if(world===targetWorld){status.className='map-status error';status.textContent='КАРТА: ДЕМО · OSM НЕДОСТУПЕН';showToast('Не удалось загрузить OSM. Используется демонстрационная карта.')}});
  camera.position.set(0,5,27);yaw=0;pitch=.18;
  document.getElementById('location').textContent=isHighway?'ТРАССА ДУШАНБЕ — ДАНГАРА':isDanghara?'ДАНГАРА':'ДУШАНБЕ';
