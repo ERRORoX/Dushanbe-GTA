@@ -48,16 +48,13 @@ function makeWorld(which){
  car=makeCar(world,5,13);player=makePlayer(world,-4,17);activeVehicle=false;speed=0;
  const targetWorld=world;
  const status=document.getElementById('map-status');status.className='map-status';status.textContent='КАРТА: ЗАГРУЗКА OSM…';
- loadRealMap(new THREE.Group(),which,mats).then(stats=>{
+ const realLayer=new THREE.Group();realLayer.name='osm-real-map';
+ loadRealMap(realLayer,which,mats).then(stats=>{
    if(world!==targetWorld)return;
+   if(stats.roads===0&&stats.buildings===0)throw new Error('В выбранной области нет объектов OSM');
    for(const child of [...world.children])if(child!==car&&child!==player&&child.name!=='base-ground')world.remove(child);
-   const realLayer=new THREE.Group();realLayer.name='osm-real-map';
-   // Rebuild once in the scene group after the request has completed.
-   return loadRealMap(realLayer,which,mats).then(realStats=>{
-     if(world!==targetWorld)return;
-     world.add(realLayer);status.className='map-status real';status.textContent='OPENSTREETMAP · '+realStats.roads+' ДОРОГ · '+realStats.buildings+' ЗДАНИЙ';
-     showToast('Реальная карта загружена: '+realStats.roads+' дорог, '+realStats.buildings+' зданий');
-   });
+   world.add(realLayer);status.className='map-status real';status.textContent='OPENSTREETMAP · '+stats.roads+' ДОРОГ · '+stats.buildings+' ЗДАНИЙ';
+   showToast('Реальная карта загружена: '+stats.roads+' дорог, '+stats.buildings+' зданий');
  }).catch(error=>{if(world===targetWorld){status.className='map-status error';status.textContent='КАРТА: ДЕМО · OSM НЕДОСТУПЕН';showToast('Не удалось загрузить OSM. Используется демонстрационная карта.')}});
  camera.position.set(0,5,27);yaw=0;pitch=.18;
  document.getElementById('location').textContent=isHighway?'ТРАССА ДУШАНБЕ — ДАНГАРА':isDanghara?'ДАНГАРА':'ДУШАНБЕ';
