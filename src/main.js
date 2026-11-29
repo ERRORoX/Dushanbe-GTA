@@ -92,7 +92,7 @@ function makeWorld(which){
    showToast('Карта загружена: '+stats.roads+' дорог, '+stats.buildings+' зданий, '+stats.pois+' ориентиров');
  }).catch(error=>{if(world===targetWorld){status.className='map-status error';status.textContent='КАРТА: ДЕМО · OSM НЕДОСТУПЕН';showToast('Не удалось загрузить OSM. Используется демонстрационная карта.')}});
  camera.position.set(0,5,27);yaw=0;pitch=.18;
- document.getElementById('location').textContent='ПЛОЩАДЬ ДУСТӢ · ИСМОИЛИ СОМOНИ';
+ document.getElementById('location').textContent='ПЛОЩАДЬ ДУСТӢ · ИСМОИЛИ СОМОНИ';
  document.getElementById('coords').textContent='38.57393° N · 68.78536° E';
  document.querySelectorAll('.location-switch button').forEach(b=>b.classList.toggle('active',b.dataset.place===which));
  showToast('Площадь Дустӣ · монумент Исмоили Сомони');
