@@ -1,5 +1,6 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { loadRealMap } from './osm.js';\nimport { openRealMap, setRealMapPlace, updateRealMapPlayer } from './realmap.js';
+import { loadRealMap } from './osm.js';
+import { openRealMap, setRealMapPlace, updateRealMapPlayer } from './realmap.js';
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9bb6c5);
@@ -18,7 +19,8 @@ const mat=(color,roughness=0.9)=>new THREE.MeshStandardMaterial({color,roughness
 const mats={ground:mat(0x71806a),road:mat(0x343b40),line:mat(0xe4d9a7),side:mat(0x9b9b8b),building:[mat(0xc5b49a),mat(0xd3c6ac),mat(0xb9b3a5),mat(0x9eaaad)],glass:mat(0x344e5b,.35),car:mat(0x9b2925,.35),wheel:mat(0x17191b),skin:mat(0xc28b65),shirt:mat(0x263b4a),pants:mat(0x22272c)};
 let world=new THREE.Group(); scene.add(world);
 let player,car,activeVehicle=false,place='dushanbe',clockTime=12,toastTimer;
-const keys={}; let yaw=0, pitch=.25, speed=0, steering=0;\ndocument.getElementById('real-map-open')?.addEventListener('click',()=>openRealMap(place));
+const keys={}; let yaw=0, pitch=.25, speed=0, steering=0;
+document.getElementById('real-map-open')?.addEventListener('click',()=>openRealMap(place));
 const playerRoot=new THREE.Group();
 function box(parent,w,h,d,x,y,z,material){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
 function buildRoad(parent,x,z,w,d){box(parent,w,.12,d,x,.06,z,mats.road); if(w>d){for(let xx=x-w/2+3;xx<x+w/2-2;xx+=7)box(parent,.8,.025,.12,xx,.13,z,mats.line)}else{for(let zz=z-d/2+3;zz<z+d/2-2;zz+=7)box(parent,.12,.025,.8,x,.13,zz,mats.line)}}
@@ -46,7 +48,8 @@ function makeWorld(which){
    const plaza=box(world,22,.15,18,0,.08,-8,mat(0xb6aa91));box(world,2,5,2,0,2.5,-8,mat(0x9d8c69));
  }
  car=makeCar(world,5,13);player=makePlayer(world,-4,17);activeVehicle=false;speed=0;
- setRealMapPlace(which);\n const targetWorld=world;
+ setRealMapPlace(which);
+ const targetWorld=world;
  const status=document.getElementById('map-status');status.className='map-status';status.textContent='КАРТА: ЗАГРУЗКА OSM…';
  const realLayer=new THREE.Group();realLayer.name='osm-real-map';
  loadRealMap(realLayer,which,mats).then(stats=>{
@@ -106,7 +109,8 @@ function update(dt){
  if(activeVehicle){speed+=(forward*20*dt);speed*=Math.pow(.985,dt*60);speed=Math.max(-8,Math.min(38,speed));steering=turn;car.rotation.y-=turn*dt*(.9+Math.abs(speed)*.025)*Math.sign(speed||1);car.position.x+=Math.sin(car.rotation.y)*speed*dt;car.position.z+=Math.cos(car.rotation.y)*speed*dt;player.position.copy(car.position)}
  else{const dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const side=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const move=dir.multiplyScalar(forward).add(side.multiplyScalar(turn));if(move.lengthSq()>0){move.normalize().multiplyScalar((keys.ShiftLeft?10:5)*dt);player.position.add(move);player.rotation.y=Math.atan2(move.x,move.z)}}
  const target=activeVehicle?car.position:player.position;const distance=activeVehicle?12:8;const desired=new THREE.Vector3(target.x-Math.sin(yaw)*distance, target.y+4+pitch*5, target.z-Math.cos(yaw)*distance);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target.x,target.y+1.1,target.z);
- document.getElementById('speed').textContent=String(Math.round(Math.abs(speed)*3.6)).padStart(2,'0');document.getElementById('vehicle-state').textContent=activeVehicle?'В АВТОМОБИЛЕ':'ПЕШЕХОД';\n updateRealMapPlayer(target.x,target.z,place);
+ document.getElementById('speed').textContent=String(Math.round(Math.abs(speed)*3.6)).padStart(2,'0');document.getElementById('vehicle-state').textContent=activeVehicle?'В АВТОМОБИЛЕ':'ПЕШЕХОД';
+ updateRealMapPlayer(target.x,target.z,place);
 }
 let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;update(dt);renderer.render(scene,camera)}makeWorld('dushanbe');animate(last);
 setInterval(()=>{clockTime=(clockTime+1)%24;document.getElementById('clock').textContent=String(clockTime).padStart(2,'0')+':00'},30000);
