@@ -1,7 +1,7 @@
 import * as maplibregl from 'https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.mjs';
 
 const PLACES={
- dushanbe:{center:[68.7800,38.5763],zoom:13.2},
+ dushanbe:{center:[68.78536,38.57393],zoom:16.1},
  danghara:{center:[69.3400,38.0958],zoom:14},
  highway:{center:[69.06,38.30],zoom:11.5}
 };
@@ -29,7 +29,7 @@ function add3DBuildings(){
 export function initRealMap(){
  const container=document.getElementById('real-map');
  if(!container||map)return;
- map=new maplibregl.Map({container,style:'https://tiles.openfreemap.org/styles/liberty',center:PLACES.dushanbe.center,zoom:PLACES.dushanbe.zoom,pitch:55,bearing:-12,maxPitch:75,attributionControl:true});
+ map=new maplibregl.Map({container,style:'https://tiles.openfreemap.org/styles/liberty',center:PLACES.dushanbe.center,zoom:PLACES.dushanbe.zoom,pitch:58,bearing:-12,maxPitch:75,attributionControl:true});
  map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
  playerMarker=new maplibregl.Marker({color:'#f0b84e'}).setLngLat(PLACES.dushanbe.center).setPopup(new maplibregl.Popup().setText('Игрок')).addTo(map);
  map.on('style.load',add3DBuildings);
