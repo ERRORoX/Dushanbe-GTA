@@ -1,4 +1,4 @@
-import maplibregl from 'https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js';
+import maplibregl from 'https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.mjs';
 
 const PLACES={
  dushanbe:{center:[68.7800,38.5763],zoom:13.2,name:'ДУШАНБЕ'},
