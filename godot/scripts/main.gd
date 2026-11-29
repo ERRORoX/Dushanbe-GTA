@@ -234,7 +234,8 @@ func _build_lion(parent, side, bronze):
 func _build_somoni_statue(parent, bronze, gold):
     var statue = Spatial.new()
     statue.name = "IsmailiSomoniBronzeStatue"
-    statue.translation = Vector3(-2.2, 7.0, -1.5)
+    statue.translation = Vector3(-2.2, 6.5, -1.5)
+    statue.scale = Vector3(1.0, 1.42, 1.0) # 13 m figure, scaled from the measured reference height.
     parent.add_child(statue)
     # Layered royal robe and torso silhouette.
     _make_sphere(statue, "LowerRoyalRobe", 1.0, Vector3(0, 2.0, 0), Vector3(1.25, 2.1, 0.85), bronze)
@@ -290,35 +291,35 @@ func _build_somoni_monument():
 
     # Monument's 43m triumphal arch: four piers, a rounded crown and deep inner reveal.
     for side in [-1, 1]:
-        _box(complex, "MassiveArchPier", Vector3(6.0, 25.0, 7.0),
-            Vector3(side * 13.0, 14.5, -5.0), pale_stone)
+        _box(complex, "MassiveArchPier", Vector3(6.0, 22.0, 7.0),
+            Vector3(side * 13.0, 13.0, -5.0), pale_stone)
         _box(complex, "PierFoot", Vector3(7.2, 2.0, 8.0),
             Vector3(side * 13.0, 2.0, -5.0), light_stone)
         _box(complex, "PierCapital", Vector3(7.0, 2.2, 8.0),
-            Vector3(side * 13.0, 26.5, -5.0), light_stone)
+            Vector3(side * 13.0, 24.5, -5.0), light_stone)
         _box(complex, "GoldPierInlay", Vector3(0.32, 18.0, 0.18),
             Vector3(side * 10.25, 14.0, -1.35), gold)
-    _make_arch_ring(complex, "OuterRoundedArch", 16.0, 10.0, 26.5, 7.0, pale_stone)
-    _make_arch_ring(complex, "InnerGoldArchBand", 10.0, 9.35, 26.5, 7.15, gold)
-    _make_arch_ring(complex, "OuterDecorativeArchBand", 16.5, 15.7, 26.5, 7.1, light_stone)
+    _make_arch_ring(complex, "OuterRoundedArch", 14.0, 9.0, 24.0, 7.0, pale_stone)
+    _make_arch_ring(complex, "InnerGoldArchBand", 9.0, 8.45, 24.0, 7.15, gold)
+    _make_arch_ring(complex, "OuterDecorativeArchBand", 14.5, 13.8, 24.0, 7.1, light_stone)
 
     # Repeated gold ornament blocks on the inner arch, intentionally low-poly.
     for index in range(21):
         var angle = PI * float(index + 1) / 22.0
         var ornament = _make_sphere(complex, "ArchGoldOrnament_%d" % index, 0.20,
-            Vector3(cos(angle) * 9.62, 26.5 + sin(angle) * 9.62, -8.72),
+            Vector3(cos(angle) * 8.72, 24.0 + sin(angle) * 8.72, -8.72),
             Vector3(1.0, 1.0, 0.35), dark_gold)
 
     # Gilded crown at the 43m top, with stepped base and central sun.
-    _box(complex, "CrownBase", Vector3(13, 1.0, 5), Vector3(0, 42.0, -5), dark_gold)
+    _box(complex, "CrownBase", Vector3(13, 0.8, 5), Vector3(0, 38.4, -5), dark_gold)
     for index in range(5):
         var w = 10.0 - float(index) * 1.6
         _box(complex, "CrownTier_%d" % index, Vector3(w, 0.65, 4.0),
-            Vector3(0, 42.7 + float(index) * 0.68, -5), gold)
-    _make_sphere(complex, "CrownSun", 1.25, Vector3(0, 46.0, -5), Vector3(1.5, 1.0, 0.4), gold)
+            Vector3(0, 38.9 + float(index) * 0.62, -5), gold)
+    _make_sphere(complex, "CrownSun", 0.8, Vector3(0, 42.2, -5), Vector3(1.5, 1.0, 0.4), gold)
     for side in [-1, 1]:
         var crown_spike = _make_cylinder(complex, "CrownSideFinial", 0.22, 3.2,
-            Vector3(side * 4.0, 44.3, -5), gold, 8)
+            Vector3(side * 4.0, 41.4, -5), gold, 8)
         crown_spike.rotation_degrees.z = side * -20
 
     # Statue, raised on a tall central pedestal, and two reclining bronze lions.
@@ -332,9 +333,9 @@ func _build_somoni_monument():
     for side in [-1, 1]:
         for offset in [-2.0, 2.0]:
             _make_cylinder(complex, "DecorativePilaster", 0.22, 20.0,
-                Vector3(side * 13.0 + offset, 14.0, -8.65), light_stone, 8)
+                Vector3(side * 13.0 + offset, 13.0, -8.65), light_stone, 8)
             _box(complex, "PilasterGoldCapital", Vector3(1.1, 0.45, 0.5),
-                Vector3(side * 13.0 + offset, 24.2, -8.65), gold)
+                Vector3(side * 13.0 + offset, 23.2, -8.65), gold)
 
 func _spawn_player():
     var player = KinematicBody.new()
