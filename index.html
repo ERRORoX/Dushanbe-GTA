@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <title>DUSHANBE-GTA — Prototype</title>
-  <link rel="stylesheet" href="./src/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css">\n  <link rel="stylesheet" href="./src/style.css">
 </head>
 <body>
   <div id="loading"><div class="logo">DUSHANBE<span>–</span>GTA</div><p>Загрузка игрового мира…</p></div>
   <div id="hud">
-    <div class="topline"><div class="brand">DUSHANBE<span>–</span>GTA <small>WORLD PROTOTYPE</small></div><div class="clock-actions"><div id="clock">12:00</div><button id="update-btn" type="button" title="Скачать последнюю версию с GitHub">↻ ОБНОВИТЬ</button></div></div>
+    <div class="topline"><div class="brand">DUSHANBE<span>–</span>GTA <small>WORLD PROTOTYPE</small></div><div class="clock-actions"><div id="clock">12:00</div><button id="real-map-open" type="button">КАРТА</button><button id="update-btn" type="button" title="Скачать последнюю версию с GitHub">↻ ОБНОВИТЬ</button></div></div>
     <div id="map-status" class="map-status">КАРТА: ДЕМО</div>
     <div class="left-panel"><div class="label">ЛОКАЦИЯ</div><div id="location">ДУШАНБЕ</div><div class="hint">WASD — движение · SHIFT — бег · E — машина</div></div>
     <div class="bottom-left"><div class="speedbox"><strong id="speed">0</strong><small>KM/H</small></div><div id="vehicle-state">ПЕШЕХОД</div></div>
@@ -19,6 +19,6 @@
     <div class="mobile-controls"><button id="up">▲</button><div><button id="left">◀</button><button id="down">▼</button><button id="right">▶</button></div><button id="mobile-enter">E</button></div>
     <div class="footer">Карта: OpenStreetMap · © OpenStreetMap contributors</div>
   </div>
-  <script type="module" src="./src/main.js"></script>
+  <div id="real-map-overlay" hidden><div class="real-map-toolbar"><strong>РЕАЛЬНАЯ КАРТА · OPENFREEMAP</strong><div><button id="map-style-street" class="active">УЛИЦЫ</button><button id="map-style-satellite">СПУТНИК</button><button id="map-follow">МОЯ ПОЗИЦИЯ</button><button id="real-map-close">ЗАКРЫТЬ ✕</button></div></div><div id="real-map"></div><div class="real-map-note">Картографические данные © OpenStreetMap contributors · Спутниковые снимки © Esri</div></div>\n  <script type="module" src="./src/main.js"></script>
 </body>
 </html>
