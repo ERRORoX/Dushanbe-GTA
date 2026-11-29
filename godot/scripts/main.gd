@@ -149,32 +149,192 @@ func _build_street_details():
             crown.translation = Vector3(x, 4.0, z)
             add_child(crown)
 
+func _add_quad(surface, a, b, c, d):
+    surface.add_vertex(a)
+    surface.add_vertex(b)
+    surface.add_vertex(c)
+    surface.add_vertex(a)
+    surface.add_vertex(c)
+    surface.add_vertex(d)
+
+func _make_arch_ring(parent, name, outer_radius, inner_radius, center_y, depth, material):
+    var surface = SurfaceTool.new()
+    surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+    var segments = 40
+    for i in range(segments):
+        var a0 = PI * float(i) / float(segments)
+        var a1 = PI * float(i + 1) / float(segments)
+        var o0 = Vector3(cos(a0) * outer_radius, center_y + sin(a0) * outer_radius, 0)
+        var o1 = Vector3(cos(a1) * outer_radius, center_y + sin(a1) * outer_radius, 0)
+        var i0 = Vector3(cos(a0) * inner_radius, center_y + sin(a0) * inner_radius, 0)
+        var i1 = Vector3(cos(a1) * inner_radius, center_y + sin(a1) * inner_radius, 0)
+        var of0 = o0 + Vector3(0, 0, -depth * 0.5)
+        var of1 = o1 + Vector3(0, 0, -depth * 0.5)
+        var inf0 = i0 + Vector3(0, 0, -depth * 0.5)
+        var inf1 = i1 + Vector3(0, 0, -depth * 0.5)
+        var ob0 = o0 + Vector3(0, 0, depth * 0.5)
+        var ob1 = o1 + Vector3(0, 0, depth * 0.5)
+        var inb0 = i0 + Vector3(0, 0, depth * 0.5)
+        var inb1 = i1 + Vector3(0, 0, depth * 0.5)
+        _add_quad(surface, of0, of1, inf1, inf0)
+        _add_quad(surface, ob1, ob0, inb0, inb1)
+        _add_quad(surface, of0, ob0, ob1, of1)
+        _add_quad(surface, inf1, inb1, inb0, inf0)
+    surface.generate_normals()
+    var mesh_instance = MeshInstance.new()
+    mesh_instance.name = name
+    mesh_instance.mesh = surface.commit()
+    mesh_instance.material_override = material
+    parent.add_child(mesh_instance)
+    return mesh_instance
+
+func _make_cylinder(parent, name, radius, height, position, material, sides = 12):
+    var node = MeshInstance.new()
+    node.name = name
+    var mesh = CylinderMesh.new()
+    mesh.top_radius = radius
+    mesh.bottom_radius = radius
+    mesh.height = height
+    mesh.radial_segments = sides
+    node.mesh = mesh
+    node.translation = position
+    node.material_override = material
+    parent.add_child(node)
+    return node
+
+func _make_sphere(parent, name, radius, position, scale, material):
+    var node = MeshInstance.new()
+    node.name = name
+    var mesh = SphereMesh.new()
+    mesh.radius = radius
+    mesh.radial_segments = 12
+    mesh.rings = 8
+    node.mesh = mesh
+    node.translation = position
+    node.scale = scale
+    node.material_override = material
+    parent.add_child(node)
+    return node
+
+func _build_lion(parent, side, bronze):
+    var x = side * 15.0
+    var lion = Spatial.new()
+    lion.name = "BronzeLionLeft" if side < 0 else "BronzeLionRight"
+    lion.translation = Vector3(x, 4.4, 3.0)
+    parent.add_child(lion)
+    _make_sphere(lion, "LionBody", 1.0, Vector3(0, 1.0, 0), Vector3(2.0, 0.9, 1.0), bronze)
+    _make_sphere(lion, "LionChest", 0.9, Vector3(0, 1.5, -0.65), Vector3(1.0, 1.2, 0.9), bronze)
+    _make_sphere(lion, "LionHead", 0.75, Vector3(0, 2.2, -1.25), Vector3(0.9, 1.0, 0.9), bronze)
+    _make_sphere(lion, "LionMane", 0.82, Vector3(0, 2.0, -0.9), Vector3(1.05, 1.1, 0.75), bronze)
+    for leg_x in [-1.15, 1.15]:
+        for leg_z in [-0.65, 0.75]:
+            _make_sphere(lion, "LionPaw", 0.38, Vector3(leg_x, 0.48, leg_z), Vector3(0.8, 0.7, 1.2), bronze)
+    _make_sphere(lion, "LionTail", 0.22, Vector3(side * 1.8, 1.4, 0.9), Vector3(0.8, 2.2, 0.8), bronze)
+
+func _build_somoni_statue(parent, bronze, gold):
+    var statue = Spatial.new()
+    statue.name = "IsmailiSomoniBronzeStatue"
+    statue.translation = Vector3(-2.2, 7.0, -1.5)
+    parent.add_child(statue)
+    # Layered royal robe and torso silhouette.
+    _make_sphere(statue, "LowerRoyalRobe", 1.0, Vector3(0, 2.0, 0), Vector3(1.25, 2.1, 0.85), bronze)
+    _make_sphere(statue, "UpperRobe", 0.9, Vector3(0, 4.0, 0), Vector3(1.0, 1.35, 0.78), bronze)
+    _make_sphere(statue, "Shoulders", 0.8, Vector3(0, 4.55, 0), Vector3(1.35, 0.62, 0.75), bronze)
+    _make_sphere(statue, "Head", 0.48, Vector3(0, 5.35, -0.05), Vector3(0.9, 1.15, 0.9), bronze)
+    _make_sphere(statue, "RoyalCrown", 0.5, Vector3(0, 5.95, -0.05), Vector3(1.0, 0.45, 1.0), gold)
+    # Raised right arm holding the sun-and-seven-stars sceptre.
+    var arm = _make_cylinder(statue, "RaisedRightArm", 0.28, 2.35, Vector3(1.15, 5.15, 0), bronze, 10)
+    arm.rotation_degrees.z = -28
+    _make_sphere(statue, "RightHand", 0.3, Vector3(1.75, 6.15, 0), Vector3(0.8, 1.0, 0.8), bronze)
+    var staff = _make_cylinder(statue, "GoldenSceptre", 0.10, 2.5, Vector3(2.0, 7.25, 0), gold, 10)
+    staff.rotation_degrees.z = -8
+    _make_sphere(statue, "SceptreSun", 0.58, Vector3(2.0, 8.55, 0), Vector3(1.0, 1.0, 0.25), gold)
+    for star_index in range(7):
+        var angle = PI * 2.0 * float(star_index) / 7.0
+        _make_sphere(statue, "SevenStar_%d" % star_index, 0.12,
+            Vector3(2.0 + cos(angle) * 0.78, 8.55 + sin(angle) * 0.78, 0),
+            Vector3(1, 1, 0.5), gold)
+    # Left arm rests across the chest.
+    var left_arm = _make_cylinder(statue, "LeftArm", 0.25, 1.7, Vector3(-0.75, 4.3, -0.1), bronze, 10)
+    left_arm.rotation_degrees.z = 55
+    _make_sphere(statue, "LeftHand", 0.25, Vector3(-0.15, 4.75, -0.3), Vector3(1, 1, 0.8), bronze)
+    # Simplified robe folds, modeled as narrow raised bronze ribs.
+    for fold in [-0.55, 0.0, 0.55]:
+        var rib = _make_cylinder(statue, "RobeFold", 0.055, 2.7, Vector3(fold, 2.0, -0.78), bronze, 6)
+        rib.rotation_degrees.z = fold * 7.0
+
 func _build_somoni_monument():
-    var stone = _material(Color(0.78, 0.69, 0.48))
-    var bronze = _material(Color(0.34, 0.25, 0.13))
-    _box(self, "MonumentPlinth", Vector3(28, 2.5, 28), Vector3(0, 1.25, 0), stone)
-    _box(self, "MonumentUpperStep", Vector3(20, 1.2, 20), Vector3(0, 3.1, 0), stone)
-    _box(self, "MonumentColumn", Vector3(8, 12, 8), Vector3(0, 9.0, 0), stone)
-    # Simplified ceremonial arch silhouette, pending a detailed custom model.
-    _box(self, "MonumentArchLeft", Vector3(2.4, 11, 2.4), Vector3(-6.0, 8.0, 0), stone)
-    _box(self, "MonumentArchRight", Vector3(2.4, 11, 2.4), Vector3(6.0, 8.0, 0), stone)
-    _box(self, "MonumentArchTop", Vector3(14.4, 2.4, 2.4), Vector3(0, 13.5, 0), stone)
-    var figure = MeshInstance.new()
-    figure.name = "IsmailiSomoniStylizedFigure"
-    var capsule = CapsuleMesh.new()
-    capsule.radius = 1.25
-    capsule.mid_height = 4.0
-    figure.mesh = capsule
-    figure.material_override = bronze
-    figure.translation = Vector3(0, 16.5, 0)
-    add_child(figure)
-    var crown = MeshInstance.new()
-    var sphere = SphereMesh.new()
-    sphere.radius = 1.4
-    crown.mesh = sphere
-    crown.material_override = bronze
-    crown.translation = Vector3(0, 19.5, 0)
-    add_child(crown)
+    var complex = Spatial.new()
+    complex.name = "IsmailiSomoniMemorialComplex"
+    add_child(complex)
+    var pale_stone = _material(Color(0.78, 0.70, 0.57))
+    var light_stone = _material(Color(0.88, 0.81, 0.68))
+    var red_stone = _material(Color(0.34, 0.12, 0.095))
+    var bronze = _material(Color(0.30, 0.19, 0.105))
+    var gold = _material(Color(0.88, 0.57, 0.12))
+    gold.metallic = 0.72
+    gold.metallic_specular = 0.8
+    var dark_gold = _material(Color(0.48, 0.29, 0.09))
+
+    # Broad ceremonial stairs and terraced red-stone platform.
+    _box(complex, "MainRedGraniteTerrace", Vector3(58, 1.2, 42), Vector3(0, 0.6, 1), red_stone)
+    _box(complex, "UpperTerrace", Vector3(45, 1.0, 31), Vector3(0, 1.7, -1), pale_stone)
+    for step in range(5):
+        var width = 48.0 - float(step) * 3.0
+        _box(complex, "FrontStair_%d" % step, Vector3(width, 0.42, 2.4),
+            Vector3(0, 0.25 + float(step) * 0.42, 18.0 - float(step) * 2.35), light_stone)
+    for side in [-1, 1]:
+        for step in range(3):
+            _box(complex, "SideStair_%d_%d" % [side, step], Vector3(2.8, 0.35, 24),
+                Vector3(side * (23.0 - float(step) * 2.0), 0.35 + float(step) * 0.35, -1), light_stone)
+
+    # Monument's 43m triumphal arch: four piers, a rounded crown and deep inner reveal.
+    for side in [-1, 1]:
+        _box(complex, "MassiveArchPier", Vector3(6.0, 25.0, 7.0),
+            Vector3(side * 13.0, 14.5, -5.0), pale_stone)
+        _box(complex, "PierFoot", Vector3(7.2, 2.0, 8.0),
+            Vector3(side * 13.0, 2.0, -5.0), light_stone)
+        _box(complex, "PierCapital", Vector3(7.0, 2.2, 8.0),
+            Vector3(side * 13.0, 26.5, -5.0), light_stone)
+        _box(complex, "GoldPierInlay", Vector3(0.32, 18.0, 0.18),
+            Vector3(side * 10.25, 14.0, -1.35), gold)
+    _make_arch_ring(complex, "OuterRoundedArch", 16.0, 10.0, 26.5, 7.0, pale_stone)
+    _make_arch_ring(complex, "InnerGoldArchBand", 10.0, 9.35, 26.5, 7.15, gold)
+    _make_arch_ring(complex, "OuterDecorativeArchBand", 16.5, 15.7, 26.5, 7.1, light_stone)
+
+    # Repeated gold ornament blocks on the inner arch, intentionally low-poly.
+    for index in range(21):
+        var angle = PI * float(index + 1) / 22.0
+        var ornament = _make_sphere(complex, "ArchGoldOrnament_%d" % index, 0.20,
+            Vector3(cos(angle) * 9.62, 26.5 + sin(angle) * 9.62, -8.72),
+            Vector3(1.0, 1.0, 0.35), dark_gold)
+
+    # Gilded crown at the 43m top, with stepped base and central sun.
+    _box(complex, "CrownBase", Vector3(13, 1.0, 5), Vector3(0, 42.0, -5), dark_gold)
+    for index in range(5):
+        var w = 10.0 - float(index) * 1.6
+        _box(complex, "CrownTier_%d" % index, Vector3(w, 0.65, 4.0),
+            Vector3(0, 42.7 + float(index) * 0.68, -5), gold)
+    _make_sphere(complex, "CrownSun", 1.25, Vector3(0, 46.0, -5), Vector3(1.5, 1.0, 0.4), gold)
+    for side in [-1, 1]:
+        var crown_spike = _make_cylinder(complex, "CrownSideFinial", 0.22, 3.2,
+            Vector3(side * 4.0, 44.3, -5), gold, 8)
+        crown_spike.rotation_degrees.z = side * -20
+
+    # Statue, raised on a tall central pedestal, and two reclining bronze lions.
+    _box(complex, "StatuePedestalLower", Vector3(12, 3.0, 10), Vector3(-2.2, 3.0, -1.5), red_stone)
+    _box(complex, "StatuePedestalUpper", Vector3(9.5, 2.0, 8), Vector3(-2.2, 5.5, -1.5), light_stone)
+    _build_somoni_statue(complex, bronze, gold)
+    _build_lion(complex, -1, bronze)
+    _build_lion(complex, 1, bronze)
+
+    # Slim decorative pilasters and gold capitals on the front face.
+    for side in [-1, 1]:
+        for offset in [-2.0, 2.0]:
+            _make_cylinder(complex, "DecorativePilaster", 0.22, 20.0,
+                Vector3(side * 13.0 + offset, 14.0, -8.65), light_stone, 8)
+            _box(complex, "PilasterGoldCapital", Vector3(1.1, 0.45, 0.5),
+                Vector3(side * 13.0 + offset, 24.2, -8.65), gold)
 
 func _spawn_player():
     var player = KinematicBody.new()
