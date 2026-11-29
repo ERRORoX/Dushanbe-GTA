@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { loadRealMap } from './osm.js';
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9bb6c5);
@@ -30,7 +31,7 @@ function makeWorld(which){
  clearWorld();
  const isHighway=which==='highway', isDanghara=which==='danghara';
  scene.background=new THREE.Color(isHighway?0x9ab3c0:0xa7bdc8);scene.fog.color.copy(scene.background);
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),mats.ground);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;world.add(ground);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),mats.ground);ground.name='base-ground';ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;world.add(ground);
  if(isHighway){
    // Prototype corridor: road and low-poly mountain ridges; geographic alignment is a placeholder pending OSM/DEM import.
    buildRoad(world,0,0,11,300);
@@ -45,6 +46,19 @@ function makeWorld(which){
    const plaza=box(world,22,.15,18,0,.08,-8,mat(0xb6aa91));box(world,2,5,2,0,2.5,-8,mat(0x9d8c69));
  }
  car=makeCar(world,5,13);player=makePlayer(world,-4,17);activeVehicle=false;speed=0;
+ const targetWorld=world;
+ const status=document.getElementById('map-status');status.className='map-status';status.textContent='КАРТА: ЗАГРУЗКА OSM…';
+ loadRealMap(new THREE.Group(),which,mats).then(stats=>{
+   if(world!==targetWorld)return;
+   for(const child of [...world.children])if(child!==car&&child!==player&&child.name!=='base-ground')world.remove(child);
+   const realLayer=new THREE.Group();realLayer.name='osm-real-map';
+   // Rebuild once in the scene group after the request has completed.
+   return loadRealMap(realLayer,which,mats).then(realStats=>{
+     if(world!==targetWorld)return;
+     world.add(realLayer);status.className='map-status real';status.textContent='OPENSTREETMAP · '+realStats.roads+' ДОРОГ · '+realStats.buildings+' ЗДАНИЙ';
+     showToast('Реальная карта загружена: '+realStats.roads+' дорог, '+realStats.buildings+' зданий');
+   });
+ }).catch(error=>{if(world===targetWorld){status.className='map-status error';status.textContent='КАРТА: ДЕМО · OSM НЕДОСТУПЕН';showToast('Не удалось загрузить OSM. Используется демонстрационная карта.')}});
  camera.position.set(0,5,27);yaw=0;pitch=.18;
  document.getElementById('location').textContent=isHighway?'ТРАССА ДУШАНБЕ — ДАНГАРА':isDanghara?'ДАНГАРА':'ДУШАНБЕ';
  document.getElementById('coords').textContent=isHighway?'38.3° N · 69.1° E':isDanghara?'38.0958° N · 69.3400° E':'38.5989° N · 68.7861° E';
