@@ -58,7 +58,7 @@ function makeWorld(which){
  }).catch(error=>{if(world===targetWorld){status.className='map-status error';status.textContent='КАРТА: ДЕМО · OSM НЕДОСТУПЕН';showToast('Не удалось загрузить OSM. Используется демонстрационная карта.')}});
  camera.position.set(0,5,27);yaw=0;pitch=.18;
  document.getElementById('location').textContent=isHighway?'ТРАССА ДУШАНБЕ — ДАНГАРА':isDanghara?'ДАНГАРА':'ДУШАНБЕ';
- document.getElementById('coords').textContent=isHighway?'38.3° N · 69.1° E':isDanghara?'38.0958° N · 69.3400° E':'38.5989° N · 68.7861° E';
+ document.getElementById('coords').textContent=isHighway?'38.3000° N · 69.0600° E':isDanghara?'38.0958° N · 69.3400° E':'38.5763° N · 68.7800° E';
  document.querySelectorAll('.location-switch button').forEach(b=>b.classList.toggle('active',b.dataset.place===which));
  showToast(isHighway?'Междугородняя трасса: демонстрационная сцена':isDanghara?'Добро пожаловать в Дангара':'Добро пожаловать в Душанбе');
 }
