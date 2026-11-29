@@ -15,6 +15,7 @@ import os
 import time
 import urllib.error
 import urllib.request
+import urllib.parse
 
 SOUTH, WEST, NORTH, EAST = 38.5665, 68.7760, 38.5815, 68.7955
 CENTER_LAT, CENTER_LON = 38.57393, 68.78536
@@ -40,7 +41,7 @@ def project(lat, lon):
     return [round(x, 2), round(y, 2)]
 
 def fetch():
-    body = QUERY.encode("utf-8")
+    body = urllib.parse.urlencode({"data": QUERY}).encode("utf-8")
     last_error = None
     for endpoint in ENDPOINTS:
         request = urllib.request.Request(
