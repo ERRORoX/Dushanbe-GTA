@@ -63,6 +63,39 @@ function makeWorld(which){
  showToast(isHighway?'Междугородняя трасса: демонстрационная сцена':isDanghara?'Добро пожаловать в Дангара':'Добро пожаловать в Душанбе');
 }
 function showToast(t){const el=document.getElementById('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,2300)}
+const updateButton=document.getElementById('update-btn');
+if(updateButton){
+ updateButton.addEventListener('click',async()=>{
+  updateButton.disabled=true;
+  const oldLabel=updateButton.textContent;
+  updateButton.textContent='ПРОВЕРКА…';
+  try{
+   const response=await fetch('https://api.github.com/repos/ERRORoX/Dushanbe-GTA/commits/main',{headers:{'Accept':'application/vnd.github+json'}});
+   if(!response.ok)throw new Error('GitHub API: '+response.status);
+   const latest=await response.json();
+   const latestSha=latest.sha;
+   const knownSha=localStorage.getItem('dushanbeGtaLatestCommit');
+   if(knownSha===latestSha){
+    showToast('У вас уже последняя версия · '+latestSha.slice(0,7));
+    updateButton.textContent='АКТУАЛЬНО';
+    setTimeout(()=>{updateButton.textContent=oldLabel},2500);
+   }else{
+    localStorage.setItem('dushanbeGtaLatestCommit',latestSha);
+    showToast('Найдена версия '+latestSha.slice(0,7)+' · скачиваем ZIP');
+    updateButton.textContent='СКАЧИВАНИЕ…';
+    const link=document.createElement('a');
+    link.href='https://github.com/ERRORoX/Dushanbe-GTA/archive/refs/heads/main.zip';
+    link.download='Dushanbe-GTA-main.zip';
+    document.body.appendChild(link);link.click();link.remove();
+    setTimeout(()=>{showToast('ZIP скачан. Распакуйте его поверх папки игры после остановки сервера.');updateButton.textContent=oldLabel},3500);
+   }
+  }catch(error){
+   console.error('Update check failed:',error);
+   showToast('Не удалось проверить GitHub. Проверьте интернет и повторите.');
+   updateButton.textContent=oldLabel;
+  }finally{updateButton.disabled=false}
+ });
+}
 function enterExit(){if(!activeVehicle&&player.position.distanceTo(car.position)<5){activeVehicle=true;showToast('Вы сели в автомобиль')}else if(activeVehicle){activeVehicle=false;player.position.set(car.position.x+3,0,car.position.z);showToast('Вы вышли из автомобиля')}else showToast('Подойдите ближе к автомобилю')}
 window.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')enterExit()});window.addEventListener('keyup',e=>keys[e.code]=false);
 let dragging=false,lastX=0,lastY=0;renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointerup',()=>dragging=false);renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;yaw-=(e.clientX-lastX)*.005;pitch=Math.max(-.05,Math.min(.8,pitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY});
