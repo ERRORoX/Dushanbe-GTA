@@ -54,9 +54,40 @@ function makeBuilding(points,tags,materials){
   mesh.position.y=0;mesh.castShadow=true;mesh.receiveShadow=true;
   return mesh;
 }
+
+function poiCategory(tags){
+  if(tags.tourism==='museum')return 'МУЗЕЙ';
+  if(tags.historic)return 'ИСТОРИЧЕСКОЕ МЕСТО';
+  if(tags.amenity==='university')return 'УНИВЕРСИТЕТ';
+  if(tags.amenity==='hospital')return 'БОЛЬНИЦА';
+  if(tags.amenity==='place_of_worship')return 'РЕЛИГИОЗНЫЙ ОБЪЕКТ';
+  if(tags.amenity==='stadium')return 'СТАДИОН';
+  if(tags.man_made==='tower')return 'БАШНЯ';
+  if(tags.public_transport==='station')return 'СТАНЦИЯ';
+  return tags.tourism?'ДОСТОПРИМЕЧАТЕЛЬНОСТЬ':'ОРИЕНТИР';
+}
+function makePoi(group,point,tags){
+  const name=String(tags.name||'').trim();
+  if(!name)return false;
+  const marker=new THREE.Mesh(new THREE.SphereGeometry(1.05,10,8),new THREE.MeshStandardMaterial({color:0xf0b84e,emissive:0x6b3e08,emissiveIntensity:.45}));
+  marker.position.set(point.x,1.35,point.z);marker.castShadow=true;group.add(marker);
+  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=112;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='rgba(5,13,21,.88)';ctx.strokeStyle='#e5b34b';ctx.lineWidth=5;
+  ctx.beginPath();ctx.roundRect(5,5,502,102,14);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#fff';ctx.font='600 34px Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  let label=name;if(label.length>27)label=label.slice(0,26)+'…';
+  ctx.fillText(label,256,43,470);
+  ctx.fillStyle='#e5b34b';ctx.font='700 17px Arial,sans-serif';ctx.fillText(poiCategory(tags),256,82,470);
+  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+  const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));
+  sprite.position.set(point.x,5.2,point.z);sprite.scale.set(Math.max(8,Math.min(22,name.length*.48+5)),2.4,1);group.add(sprite);
+  return true;
+}
+
 async function requestOverpass(bbox){
   const [south,west,north,east]=bbox;
-  const query=`[out:json][timeout:35];(way["highway"](${south},${west},${north},${east});way["building"](${south},${west},${north},${east});way["leisure"="park"](${south},${west},${north},${east});way["natural"="water"](${south},${west},${north},${east}););out body geom;`;
+  const query=`[out:json][timeout:35];(way["highway"](${south},${west},${north},${east});way["building"](${south},${west},${north},${east});way["leisure"="park"](${south},${west},${north},${east});way["natural"="water"](${south},${west},${north},${east});node["name"]["tourism"](${south},${west},${north},${east});node["name"]["historic"](${south},${west},${north},${east});node["name"]["amenity"~"university|museum|theatre|library|place_of_worship|hospital|stadium"](${south},${west},${north},${east});node["name"]["man_made"="tower"](${south},${west},${north},${east});node["name"]["public_transport"="station"](${south},${west},${north},${east});way["name"]["tourism"](${south},${west},${north},${east});way["name"]["historic"](${south},${west},${north},${east});way["name"]["amenity"~"university|museum|theatre|library|place_of_worship|hospital|stadium"](${south},${west},${north},${east});way["name"]["man_made"="tower"](${south},${west},${north},${east});way["name"]["public_transport"="station"](${south},${west},${north},${east}););out body geom;`;
   let lastError;
   for(const endpoint of ENDPOINTS){
     try{
@@ -75,12 +106,21 @@ export async function loadRealMap(group,place,materials){
   const roadMat=new THREE.MeshStandardMaterial({color:0x45494b,roughness:1,side:THREE.DoubleSide});
   const parkMat=new THREE.MeshStandardMaterial({color:0x66845d,roughness:1});
   const waterMat=new THREE.MeshStandardMaterial({color:0x5b9eae,roughness:.45});
-  let roads=0,buildings=0,parks=0;
+  let roads=0,buildings=0,parks=0,pois=0;
   const buildingWays=[];
   for(const el of elements){
+    const tags=el.tags||{};
+    const isPoi=Boolean(tags.name&&(tags.tourism||tags.historic||tags.amenity||tags.man_made==='tower'||tags.public_transport==='station'));
+    if(isPoi&&pois<120){
+      let lat=el.lat,lon=el.lon;
+      if((!Number.isFinite(lat)||!Number.isFinite(lon))&&Array.isArray(el.geometry)&&el.geometry.length){
+        lat=el.geometry.reduce((sum,p)=>sum+p.lat,0)/el.geometry.length;
+        lon=el.geometry.reduce((sum,p)=>sum+p.lon,0)/el.geometry.length;
+      }
+      if(Number.isFinite(lat)&&Number.isFinite(lon)&&makePoi(group,localPoint(lat,lon,area.center),tags))pois++;
+    }
     if(el.type!=='way'||!Array.isArray(el.geometry)||el.geometry.length<2)continue;
     const points=el.geometry.map(p=>({...localPoint(p.lat,p.lon,area.center),lat:p.lat,lon:p.lon}));
-    const tags=el.tags||{};
     if(tags.highway){
       const mesh=makeRibbon(points,roadWidth(tags.highway),roadMat);
       if(mesh){group.add(mesh);roads++}
@@ -99,6 +139,6 @@ export async function loadRealMap(group,place,materials){
     const item=buildingWays[i],mesh=makeBuilding(item.points,item.tags,materials);
     if(mesh){group.add(mesh);buildings++}
   }
-  return {roads,buildings,parks,total:elements.length,area:area.name};
+  return {roads,buildings,parks,pois,total:elements.length,area:area.name};
 }
 export const mapAreas=AREAS;
