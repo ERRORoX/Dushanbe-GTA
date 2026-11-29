@@ -1,7 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const AREAS = {
-  dushanbe: { name:'Душанбе', center:[38.5763,68.7800], bbox:[38.548,68.735,38.620,68.835] },
+  dushanbe: { name:'Площадь Дустӣ · монумент Исмоили Сомони', center:[38.57393,68.78536], bbox:[38.5665,68.7760,38.5815,68.7955] },
   danghara: { name:'Дангара', center:[38.0958,69.3400], bbox:[38.075,69.315,38.118,69.370] },
   highway: { name:'Трасса Душанбе — Дангара', center:[38.30,69.06], bbox:[38.275,69.025,38.325,69.095] }
 };
