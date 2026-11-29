@@ -16,7 +16,17 @@ This folder contains an additional low-spec prototype for the Lenovo B570e-class
 
 Controls: WASD/arrows to move, mouse to look, Space to jump, Esc to release mouse.
 
+## Free OpenStreetMap district extract
+
+A no-key Python exporter is included at `tools/fetch_osm_district.py`. Run it from the repository root:
+
+```bash
+python3 tools/fetch_osm_district.py
+```
+
+It requests roads, building footprints, parks and water features around Dusti Square and writes `godot/data/dushanbe_district.json`. The output can then be committed/copied with the project and used offline. Network access is needed only to fetch/update the extract; the game does not need to contact Overpass while playing. Keep the OSM attribution and comply with the ODbL when redistributing the extract.
+
 ## Prototype limitations
-The buildings, roads and monument are temporary procedural blockout geometry. They establish scale, collision and third-person movement; they are not yet a surveyed 1:1 reconstruction or final art. OpenStreetMap import, detailed landmark modeling, vehicle handling and performance profiling are next.
+The current roads, buildings, trees, road markings and monument are temporary procedural blockout geometry. The OSM exporter prepares real district geometry data, but the Godot scene does not yet import that JSON automatically. They establish scale, collision and third-person movement; they are not yet a surveyed 1:1 reconstruction or final art. OpenStreetMap import, detailed landmark modeling, vehicle handling and performance profiling are next.
 
 The existing Unreal and browser projects at repository root are intentionally preserved.
