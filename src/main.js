@@ -78,16 +78,16 @@ function makeWorld(which){
    // Landmark-style central square, intentionally generic until surveyed building models are added.
    const plaza=box(world,22,.15,18,0,.08,-8,mat(0xb6aa91));box(world,2,5,2,0,2.5,-8,mat(0x9d8c69));
  }
- car=makeCar(world,8,37);player=makePlayer(world,-5,25);activeVehicle=false;speed=0;
+ world.add(createSomoniMonument());
+ car=makeCar(world,-2,28);player=makePlayer(world,-5,25);activeVehicle=false;speed=0;
  setRealMapPlace(which);
  const targetWorld=world;
  const status=document.getElementById('map-status');status.className='map-status';status.textContent='КАРТА: ЗАГРУЗКА OSM…';
  const realLayer=new THREE.Group();realLayer.name='osm-real-map';
- realLayer.add(createSomoniMonument());
  loadRealMap(realLayer,which,mats).then(stats=>{
    if(world!==targetWorld)return;
    if(stats.roads===0&&stats.buildings===0)throw new Error('В выбранной области нет объектов OSM');
-   for(const child of [...world.children])if(child!==car&&child!==player&&child.name!=='base-ground')world.remove(child);
+   for(const child of [...world.children])if(child!==car&&child!==player&&child.name!=='base-ground'&&child.name!=='somoni-monument')world.remove(child);
    world.add(realLayer);status.className='map-status real';status.textContent='OSM · '+stats.roads+' ДОРОГ · '+stats.buildings+' ЗДАНИЙ · '+stats.pois+' ОРИЕНТИРОВ';
    showToast('Карта загружена: '+stats.roads+' дорог, '+stats.buildings+' зданий, '+stats.pois+' ориентиров');
  }).catch(error=>{if(world===targetWorld){status.className='map-status error';status.textContent='КАРТА: ДЕМО · OSM НЕДОСТУПЕН';showToast('Не удалось загрузить OSM. Используется демонстрационная карта.')}});
