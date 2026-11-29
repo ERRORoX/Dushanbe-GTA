@@ -1,47 +1,38 @@
-import maplibregl from 'https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.mjs';
+import * as maplibregl from 'https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.mjs';
 
 const PLACES={
- dushanbe:{center:[68.7800,38.5763],zoom:13.2,name:'ДУШАНБЕ'},
- danghara:{center:[69.3400,38.0958],zoom:14,name:'ДАНГАРА'},
- highway:{center:[69.06,38.30],zoom:11.5,name:'ТРАССА ДУШАНБЕ — ДАНГАРА'}
+ dushanbe:{center:[68.7800,38.5763],zoom:13.2},
+ danghara:{center:[69.3400,38.0958],zoom:14},
+ highway:{center:[69.06,38.30],zoom:11.5}
 };
 let map,playerMarker,activePlace='dushanbe',satellite=false;
 
+function add3DBuildings(){
+ try{
+  if(!map||map.getLayer('game-3d-buildings'))return;
+  const style=map.getStyle();
+  const vectorId=Object.keys(style.sources||{}).find(id=>style.sources[id].type==='vector');
+  if(!vectorId)return;
+  const firstSymbol=style.layers.find(layer=>layer.type==='symbol');
+  map.addLayer({
+   id:'game-3d-buildings',source:vectorId,'source-layer':'building',type:'fill-extrusion',minzoom:13,
+   filter:['any',['has','render_height'],['has','height']],
+   paint:{
+    'fill-extrusion-color':['interpolate',['linear'],['coalesce',['to-number',['get','render_height']],['to-number',['get','height']],8],0,'#b8b5ad',30,'#8c969d',90,'#64717d'],
+    'fill-extrusion-height':['coalesce',['to-number',['get','render_height']],['to-number',['get','height']],8],
+    'fill-extrusion-base':['coalesce',['to-number',['get','render_min_height']],['to-number',['get','min_height']],0],
+    'fill-extrusion-opacity':0.88
+   }
+  },firstSymbol?.id);
+ }catch(error){console.warn('3D buildings layer unavailable',error)}
+}
 export function initRealMap(){
  const container=document.getElementById('real-map');
- if(!container)return;
- map=new maplibregl.Map({
-  container,
-  style:'https://tiles.openfreemap.org/styles/liberty',
-  center:PLACES.dushanbe.center,
-  zoom:PLACES.dushanbe.zoom,
-  pitch:55,
-  bearing:-12,
-  maxPitch:75,
-  attributionControl:true
- });
+ if(!container||map)return;
+ map=new maplibregl.Map({container,style:'https://tiles.openfreemap.org/styles/liberty',center:PLACES.dushanbe.center,zoom:PLACES.dushanbe.zoom,pitch:55,bearing:-12,maxPitch:75,attributionControl:true});
  map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
  playerMarker=new maplibregl.Marker({color:'#f0b84e'}).setLngLat(PLACES.dushanbe.center).setPopup(new maplibregl.Popup().setText('Игрок')).addTo(map);
- map.on('load',()=>{
-  try{
-   const style=map.getStyle();
-   const vectorId=Object.keys(style.sources||{}).find(id=>style.sources[id].type==='vector');
-   if(vectorId&&!map.getLayer('game-3d-buildings')){
-    const firstSymbol=style.layers.find(layer=>layer.type==='symbol');
-    map.addLayer({
-     id:'game-3d-buildings',source:vectorId,'source-layer':'building',type:'fill-extrusion',
-     minzoom:13,
-     filter:['any',['has','render_height'],['has','height']],
-     paint:{
-      'fill-extrusion-color':['interpolate',['linear'],['coalesce',['to-number',['get','render_height']],['to-number',['get','height']],8],0,'#b8b5ad',30,'#8c969d',90,'#64717d'],
-      'fill-extrusion-height':['coalesce',['to-number',['get','render_height']],['to-number',['get','height']],8],
-      'fill-extrusion-base':['coalesce',['to-number',['get','render_min_height']],['to-number',['get','min_height']],0],
-      'fill-extrusion-opacity':0.88
-     }
-    },firstSymbol?.id);
-   }
-  }catch(error){console.warn('3D buildings layer unavailable',error)}
- });
+ map.on('style.load',add3DBuildings);
  document.getElementById('real-map-close')?.addEventListener('click',closeRealMap);
  document.getElementById('map-style-street')?.addEventListener('click',()=>setBasemap(false));
  document.getElementById('map-style-satellite')?.addEventListener('click',()=>setBasemap(true));
@@ -58,7 +49,7 @@ function setBasemap(useSatellite){
  document.getElementById('map-style-street')?.classList.toggle('active',!useSatellite);
  document.getElementById('map-style-satellite')?.classList.toggle('active',useSatellite);
 }
-export function openRealMap(place=activePlace){
+export function openRealMap(place='dushanbe'){
  if(!map)initRealMap();
  activePlace=PLACES[place]?place:'dushanbe';
  const overlay=document.getElementById('real-map-overlay');
